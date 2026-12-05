@@ -33,6 +33,13 @@ export const ARTIFACTS_DIR = `${SIDECAR_DIR}/artifacts`;
 /** Root-relative directory of the bundled-package content (R3-49a). */
 export const PACKAGES_DIR = `${SIDECAR_DIR}/packages`;
 
+/** Root-relative directory of the zip-carried self-hosted modules — their bytes and their
+ *  mounted-path compile (`PRETRANSPILED_ARTIFACTS_SPEC §4.5`, R3-1439). */
+export const SELFHOST_DIR = `${SIDECAR_DIR}/selfhost`;
+
+/** Root-relative path of the self-host index inside {@link SELFHOST_DIR}. */
+export const SELFHOST_INDEX_PATH = `${SELFHOST_DIR}/index.json`;
+
 /**
  * True when a path is the sidecar directory itself or anything under it. Accepts a
  * repo-relative path with an optional leading `/` or `./` (Sandpack/overlay paths are
@@ -173,3 +180,7 @@ export { LLM_CHAT_SESSION_BUDGET } from "./llmChatBudget";
 // until now, on a security boundary where drift is either broken mounts or a frame
 // honouring a path the host never meant to expose.
 export { HOST_MOUNT_ROOTS } from "./mountRoots";
+
+// ── Self-hosted module origins (SDK_PACKAGING_SPEC §5, R3-1439) ───────────────
+// Read by the sandbox (its live self-host fetch) and the cli (the zip-carried copy).
+export { SELF_HOST_BASES, selfHostVersionUrl } from "./selfHost";
