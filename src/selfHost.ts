@@ -16,7 +16,10 @@ export const SELF_HOST_BASES: Readonly<Record<string, string>> = Object.freeze({
 
 /** The versioned directory of one self-hosted module version: `<base>/v/<version>`. */
 export function selfHostVersionUrl(moduleName: string, version: string): string {
-  const base = SELF_HOST_BASES[moduleName];
-  if (base === undefined) throw new Error(`${moduleName} is not a self-hosted module`);
-  return `${base.replace(/\/$/, "")}/v/${version}`;
+  // An own-key test: a plain lookup would hand back Object.prototype members for names
+  // such as "constructor", and the error would be a TypeError instead of this one.
+  if (!Object.prototype.hasOwnProperty.call(SELF_HOST_BASES, moduleName)) {
+    throw new Error(`${moduleName} is not a self-hosted module`);
+  }
+  return `${SELF_HOST_BASES[moduleName].replace(/\/$/, "")}/v/${version}`;
 }

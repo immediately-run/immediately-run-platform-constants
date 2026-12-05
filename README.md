@@ -30,6 +30,10 @@ import {
   CONTRIBUTE_MANIFEST_PATH,// ".immediately.run/contribute-manifest.json"
   ARTIFACTS_DIR,          // ".immediately.run/artifacts"
   PACKAGES_DIR,           // ".immediately.run/packages"
+  SELFHOST_DIR,           // ".immediately.run/selfhost"  (zip-carried self-hosted modules)
+  SELFHOST_INDEX_PATH,    // ".immediately.run/selfhost/index.json"
+  SELF_HOST_BASES,        // { "@immediately-run/sdk": "<origin>" }, frozen
+  selfHostVersionUrl,     // (moduleName, version) => "<base>/v/<version>"; throws for any other name
   isUnderSidecar,         // (path) => boolean  (accepts a leading "/" or "./")
 } from "@immediately-run/platform-constants";
 ```
