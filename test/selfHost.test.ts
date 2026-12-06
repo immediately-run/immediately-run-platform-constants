@@ -15,6 +15,12 @@ describe("self-hosted module origins (R3-1439)", () => {
     expect(() => selfHostVersionUrl("react", "19.0.0")).toThrow("react is not a self-hosted module");
   });
 
+  it("refuses names inherited from Object.prototype with the same error", () => {
+    for (const name of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+      expect(() => selfHostVersionUrl(name, "1.0.0")).toThrow(`${name} is not a self-hosted module`);
+    }
+  });
+
   it("is frozen, so no consumer can repoint it at runtime", () => {
     expect(Object.isFrozen(SELF_HOST_BASES)).toBe(true);
   });
