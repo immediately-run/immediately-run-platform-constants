@@ -19,8 +19,10 @@ export interface LlmRelayEndpoint {
   origin: string;
   /** The exact request path. Matching is exact, never by prefix. */
   path: string;
-  /** The row's NON-CHAT paths (LLM_AND_AGENTS_SPEC §4.4; embeddings first — e.g.
-   *  `/v1/embeddings`), vetted exactly like `path`. Absent on a chat-only row. */
+  /** The row's other vetted paths, matched exactly like `path`: the NON-CHAT paths
+   *  (LLM_AND_AGENTS_SPEC §4.4; embeddings first — e.g. `/v1/embeddings`), plus, while a
+   *  row moves its chat path, the previous one for the deploy window. Absent on a chat-only
+   *  row. */
   paths?: readonly string[];
 }
 
@@ -28,9 +30,15 @@ export const LLM_RELAY_ENDPOINTS: readonly LlmRelayEndpoint[] = [
   {
     providerId: "llm.chat.openai",
     origin: "https://api.openai.com",
-    path: "/v1/chat/completions",
-    // The first non-chat path (LLM_AND_AGENTS_SPEC §4.4): OpenAI's documented embeddings endpoint.
-    paths: ["/v1/embeddings"],
+    // The Responses API (2026-12-22): the GPT Astra line refuses function tools on Chat
+    // Completions at every reasoning effort it accepts (400, "function tools conflict with
+    // the requested 'reasoning_effort' in Chat Completions"), and answers 200 on
+    // /v1/responses with the same tool. The agent's every turn carries tools.
+    path: "/v1/responses",
+    // The first non-chat path (LLM_AND_AGENTS_SPEC §4.4): OpenAI's documented embeddings
+    // endpoint. `/v1/chat/completions` stays vetted for the deploy window only: a tab still
+    // on the previous host bundle calls it until it reloads. Remove it in the next release.
+    paths: ["/v1/embeddings", "/v1/chat/completions"],
   },
   {
     providerId: "llm.chat.opencode-go",
