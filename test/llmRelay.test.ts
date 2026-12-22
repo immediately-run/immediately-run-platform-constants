@@ -66,6 +66,16 @@ describe("llmRelayEndpointFor", () => {
     expect(llmRelayEndpointFor(`${zen.origin}${zen.path}`, "POST")).toBe(zen);
   });
 
+  it("serves OpenAI chat on the Responses API, keeping the previous path for the deploy window only", () => {
+    const openai = LLM_RELAY_ENDPOINTS.find((e) => e.providerId === "llm.chat.openai")!;
+    expect(openai.path).toBe("/v1/responses");
+    expect(llmRelayEndpointFor("https://api.openai.com/v1/responses", "POST")).toBe(openai);
+    expect(llmRelayEndpointFor("https://api.openai.com/v1/chat/completions", "POST")).toBe(openai);
+    // Nothing else under /v1 rides along: not the Responses sub-resources, not the parent.
+    expect(llmRelayEndpointFor("https://api.openai.com/v1/responses/resp_1", "POST")).toBeNull();
+    expect(llmRelayEndpointFor("https://api.openai.com/v1", "POST")).toBeNull();
+  });
+
   it("refuses a string that is not a URL", () => {
     expect(llmRelayEndpointFor("not a url", "POST")).toBeNull();
   });
