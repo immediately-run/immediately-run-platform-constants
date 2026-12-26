@@ -55,6 +55,27 @@ describe("the registry is closed and self-describing", () => {
     expect(def?.props).toEqual(["leg"]);
   });
 
+  it("IR-298: a store write is T0 and names the collection root, the result and the writer, nothing else", () => {
+    const def = telemetryEventDef("store.write");
+    expect(def?.maxTier).toBe("T0");
+    expect(def?.class).toBe("product");
+    expect(def?.props).toEqual(["collection", "result", "writer"]);
+
+    const write = (over: Partial<TelemetryEvent> = {}) =>
+      validateTelemetryEvent(
+        ok({ name: "store.write", props: { collection: "spaces", result: "ok", writer: "host" }, ...over }),
+      );
+    expect(write()).toBeNull();
+    // Whose write it was, or where exactly, is not collected.
+    for (const key of ["path", "spaceId", "tenant"]) {
+      expect(write({ props: { collection: "spaces", result: "ok", writer: "host", [key]: "x" } })).toMatch(
+        new RegExp(`undeclared prop key: ${key}`),
+      );
+    }
+    expect(write({ tier: "T1" })).toMatch(/exceeds declared ceiling T0/);
+    expect(write({ tier: "T2" })).toMatch(/exceeds declared ceiling T0/);
+  });
+
   it("R3-1093: the gate-observation events are T0 and name the method + the key/path, never the value", () => {
     expect(telemetryEventDef("gate.invalidParamsExtra")?.props).toEqual(["method", "key"]);
     expect(telemetryEventDef("gate.invalidParamsExtra")?.maxTier).toBe("T0");

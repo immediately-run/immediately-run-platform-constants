@@ -317,6 +317,23 @@ export const TELEMETRY_EVENTS = {
     question:
       "Per-user store usage — document reads/writes, live-listener minutes, mounted spaces per window (STORE_PORTABILITY §12 signals 2/3: the migration trigger's evidence).",
   },
+  // IR-298 — one event for each write to Firestore or to Storage, so that a collection
+  // can be shown to have gone quiet before it is frozen and deleted (Cloudflare
+  // migration, Phase 1 §5). Firestore's own metrics are for a whole database.
+  // All three props come from closed lists that the emitter holds (G-TEL-4):
+  // - `collection`: the collection root, named as `migration.bareRead` names it. Under
+  //   `tenants/` it is the root below the tenant, so both layouts count as one; a blob
+  //   has a root of its own. Never a uid, a space id, a tenant id or a path.
+  // - `result`: "ok" | "error". A refused write still means that something writes.
+  // - `writer`: "host" | "backend" | "cli".
+  // T0: counting writes needs no person, so the ceiling is the enforcement.
+  "store.write": {
+    props: ["collection", "result", "writer"],
+    maxTier: "T0",
+    class: "product",
+    question:
+      "Is anything still written to this Firestore collection — by the host, the backend or a CLI — before it is frozen and deleted (Cloudflare migration, Phase 1 §5)?",
+  },
   "space.stats": {
     props: ["fileCount", "totalSizeBytes"],
     // T1, NOT T2 (review round 1): the only defined consumer (`spaces.daily`) is a
